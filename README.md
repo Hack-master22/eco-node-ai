@@ -1,11 +1,10 @@
-# EcoNode AI: Multi-Agent Reinforcement Learning & BFT Microgrid Consensus
+# EcoNode AI: A Centralized and Decentralized P2P Multiagent Environmental Control System
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](#license)
-[![Architecture: Hybrid Python/C++](https://img.shields.io/badge/Architecture-Hybrid%20Python%2FC%2B%2B-blue.svg)](#architecture)
-[![Core: MARL / NEAT](https://img.shields.io/badge/Core-MARL%20%2F%20NEAT-orange.svg)](#neuroevolution-core)
-[![Consensus: BFT Engine](https://img.shields.io/badge/Consensus-Byzantine%20Fault%20Tolerance-brightgreen.svg)](#byzantine-fault-tolerant-consensus)
+[![Architecture: Centralized & Decentralized](https://img.shields.io/badge/Architecture-Centralized%20%26%20Decentralized-blue.svg)](#architecture)
+[![Consensus: BFT Fault-Tolerant](https://img.shields.io/badge/Consensus-Fault%20Tolerant-brightgreen.svg)](#byzantine-fault-tolerant-consensus)
 
-EcoNode AI is a high-performance, decentralized energy management system designed to coordinate microgrid nodes. It utilizes Multi-Agent Reinforcement Learning (MARL) for local optimizations (BESS policies, P2P trading) alongside a Byzantine Fault Tolerant (BFT) consensus protocol to isolate compromised or malicious nodes. Heavy optimization is achieved through a C++ core execution engine bridged with a Python orchestration layer.
+EcoNode AI is a high-performance grid management architecture designed to operate as a centralized grid optimization platform that seamlessly transitions into a decentralized P2P trading network under emergency conditions. The system features a custom Byzantine Fault Tolerant (BFT) consensus protocol to guarantee fault tolerance by detecting and isolating anomalous or malicious nodes.
 
 > [!IMPORTANT]
 > **Proprietary Software Notice**  
@@ -15,7 +14,11 @@ EcoNode AI is a high-performance, decentralized energy management system designe
 
 ## 🛠️ System Architecture
 
-The ecosystem splits responsibility between a fast C++ telemetry/simulation runner and a Python orchestration loop managing state, consensus, and event distribution.
+The project implements a hybrid architecture combining a centralized utility grid with a decentralized node topology:
+
+*   **Centralized Grid System**: In standard operation, the system centrally optimizes power collection, weather forecasting, and macro battery dispatch across all grid-tied nodes.
+*   **Decentralized P2P Subsystem**: If the central grid is cut off (Sabotage/Emergency mode), the system switches to a decentralized P2P energy routing protocol where adjacent edge nodes trade energy autonomously using localized mesh-network maps.
+*   **Fault-Tolerant Consensus Layer**: An active Byzantine Fault Tolerance (BFT) engine continuously evaluates node reports, scoring anomalies based on physical validity and statistical outliers to isolate compromised nodes and prevent corrupted data propagation.
 
 ```mermaid
 graph TD
@@ -49,23 +52,32 @@ graph TD
 
 ---
 
-## 📂 Key Architecture Design
+## 📂 Core System Architecture & AI Logic
 
-### 1. Hybrid C++ Execution Bridge
-To support high-frequency decision steps and simulate complex energy flows without performance bottlenecks, the system uses two distinct C++ integrations:
-*   **Stdio JSON Pipe (`cpp_tick_engine`)**: A compiled binary managing standard grid balancing equations. Telemetry states are serialized into JSON, piped directly over standard input, calculated in C++, and returned via standard output with minimal latency overhead.
-*   **Pybind11 Environment (`microgrid_core`)**: The simulation environment is exposed as an importable Python module, allowing the evolutionary neural network loop to run hundreds of iterations per second during training.
+### Layer 00 // Low-Latency Optimization Core
+*   **⚡ MARL CALCULATION ENGINE (High-Performance Computation)**: Handles core AI logic and grid calculations with minimal delay.
+*   **🔌 INTER-PROCESS BRIDGE (Cross-Language Communication)**: Connects different system components for seamless data flow.
 
-### 2. Byzantine Fault Tolerant (BFT) Consensus
-In decentralized networks, edge nodes (households) may report fraudulent battery metrics or anomalous energy generations. The BFT engine applies:
-*   **Statistical Outliers (IQR)**: Dynamically monitors reports from peers and filters out nodes deviating from the local Interquartile Range (IQR).
-*   **Physical Validity Checks**: Identifies physically impossible values, such as negative generation or scaling battery parameters.
-*   **Temporal Traitor Isolation**: Traces historic charge/discharge velocity to catch nodes exhibiting anomalous jumps. Quarantine flags are immediately distributed to cut untrusted nodes from peer-to-peer (P2P) trading.
+### Layer 01 // External Telemetry & Forecasting
+*   **🌤️ ENVIRONMENTAL SYSTEM (Dynamic Hazard Modeling)**: Incorporates real-world conditions to simulate environmental impacts.
+*   **🔮 PREDICTIVE FORECASTING (Stability Prediction System)**: Uses historical data to anticipate future grid conditions.
+*   **🧪 ADVERSARIAL TESTING (Fault Injection System)**: Simulates failures and attacks to test grid resilience.
 
-### 3. Neuroevolution Core
-Leverages NeuroEvolution of Augmenting Topologies (NEAT) to evolve two tiers of control agents:
-*   **Central Grid Brain**: Maximizes overall system state and macro storage efficiency.
-*   **Household MARL Brains**: Focus on individual trading limits and battery policies based on local weather forecasts.
+### Layer 02 // Central Macrogrid Coordination
+*   **🏢 CENTRAL MACROGRID INFRASTRUCTURE**:
+    *   **Grid Solar Generation**: Primary grid-level power production facility.
+    *   **Centralized Storage**: Large-scale energy storage for grid stability.
+
+### Layer 03 // Integrity & Consensus
+*   **🛡️ FAULT DETECTION SYSTEM**: Monitors grid data for anomalies, inconsistencies, and malicious behavior.
+*   **🤝 DECENTRALIZED CONSENSUS**: Coordinates decisions across multiple grid nodes for reliable operation.
+
+### Layer 04 // Distributed Edge Agents
+*   **✅ TRUSTED EDGE AGENT**: Reliable, verified node that contributes honestly to the grid.
+*   **⚠️ ADVERSARIAL AGENT**: Compromised or malicious node that provides false information.
+*   **🚫 QUARANTINED AGENT**: Identified and isolated node that is excluded from decision-making.
+
+> **Note:** The *SABOTAGE MAIN* mode decouples agents from the central core, switching the entire network to localized decentralized operation.
 
 ---
 
