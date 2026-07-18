@@ -42,7 +42,8 @@ graph TD
 
     %% Communication Flows
     Script <-->|WebSocket Events| FlaskIO
-    FlaskIO -->|Node Telemetry| BFT
+    FlaskIO -->|Node Telemetry| Consensus
+    Consensus -->|Validates Reports| BFT
     BFT -->|Sanitized State| Forecast
     Forecast -->|Risk Assessment| Dispatch
     FlaskIO -->|JSON Payload via stdio| Bridge
