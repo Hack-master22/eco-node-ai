@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS AI // Microgrid Core</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css?v=14.0">
+</head>
+<body class="min-h-screen flex flex-col p-6">
+
+    <header class="flex justify-between items-center mb-6 pb-4 border-b border-zinc-800">
+        <div>
+            <h1 class="text-3xl font-black tracking-tighter text-gradient">NEXUS AI CORE</h1>
+            <p class="text-zinc-500 text-xs tracking-widest uppercase mt-1">Environment Control Panel</p>
+        </div>
+        <div class="flex gap-4">
+            <button id="normal-run-btn" onclick="triggerAICore(false)" class="btn-normal glow-btn bg-cyan-950 text-cyan-400 px-6 py-2 rounded font-bold tracking-widest text-sm">
+                ▶ NORMAL RUN
+            </button>
+            <button id="sabotage-run-btn" onclick="triggerAICore(true)" class="btn-sabotage glitch-btn bg-rose-950 text-rose-400 px-6 py-2 rounded font-bold tracking-widest text-sm">
+                🚨 SABOTAGE MAIN
+            </button>
+        </div>
+    </header>
+
+    <nav class="flex gap-8 mb-8 border-b border-zinc-800/50 pb-2 font-mono text-sm sticky top-0 bg-[#050508]/95 backdrop-blur-md z-50 pt-4">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-link active text-cyan-400 border-b-2 border-cyan-400 pb-2 transition-all">01 // OVERVIEW</button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-link text-zinc-500 hover:text-zinc-300 pb-2 transition-all">02 // TELEMETRY_NODES</button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-link text-zinc-500 hover:text-zinc-300 pb-2 transition-all">03 // ARCHITECTURE_FLOW</button>
+    </nav>
+    
+    <section id="page-1" class="page-sec w-full max-w-7xl mx-auto flex flex-col gap-6">
+        
+        <div id="system-banner" class="glass-card scroll-3d p-8 text-center transition-all duration-500 border border-zinc-800">
+            <h2 id="sys-state-title" class="text-2xl font-bold text-white tracking-widest uppercase">
+                SYSTEM STATE: <span class="text-zinc-500">IDLE</span>
+            </h2>
+            <p id="sys-state-desc" class="text-zinc-500 font-mono text-sm mt-2">
+                Awaiting simulation trigger.
+            </p>
+            <div id="weather-warning" class="hidden mt-5 cyber-warning rounded px-3 py-1 text-[10px] font-black tracking-widest uppercase font-mono"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="glass-card scroll-3d p-6">
+                <h3 class="text-cyan-400 font-bold mb-6 tracking-widest uppercase text-xs flex items-center gap-2">🌍 SOCIETY METRICS</h3>
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[10px] text-zinc-500 font-mono uppercase mb-1">Total Power Generated (<span id="current-hour-label">T+0</span>)</p>
+                        <p id="soc-gen" class="text-2xl font-bold font-mono text-white">0.00 units</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-zinc-500 font-mono uppercase mb-1">Total Power Consumed (<span id="current-hour-label-con">T+0</span>)</p>
+                        <p id="soc-con" class="text-2xl font-bold font-mono text-white">0.00 units</p>
+                    </div>
+                    <div id="live-report-container" class="mt-6 border-t border-zinc-800/80 pt-4 terminal-fade-in">
+                        <h4 class="text-[10px] font-bold text-zinc-500 tracking-widest mb-3 uppercase">>> Live Network Balance</h4>
+                        <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50 mb-2">
+                            <span class="text-xs text-zinc-400 font-mono">NET BALANCE:</span>
+                            <span id="live-net-balance" class="text-xl font-black font-mono text-zinc-500">0.00 u</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50">
+                            <span class="text-xs text-zinc-400 font-mono">SOCIETY MOOD:</span>
+                            <span id="live-society-mood" class="text-xs font-black font-mono animate-pulse text-zinc-500">AWAITING DATA...</span>
+                        </div>
+                    </div>
+
+                    <div id="daily-report-container" class="mt-4 border-t border-rose-900/50 pt-4 hidden terminal-fade-in">
+                        <h4 class="text-[10px] font-bold text-zinc-500 tracking-widest mb-3 uppercase">>> 24H Final Network Report</h4>
+                        <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50 mb-2">
+                            <span class="text-xs text-zinc-400 font-mono">TOTAL PRODUCED:</span>
+                            <span id="daily-total-gen" class="text-xl font-black font-mono">0.00 u</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50 mb-2">
+                            <span class="text-xs text-zinc-400 font-mono">TOTAL CONSUMED:</span>
+                            <span id="daily-total-con" class="text-xl font-black font-mono">0.00 u</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50">
+                            <span class="text-xs text-zinc-400 font-mono">FINAL NET:</span>
+                            <span id="daily-net-balance" class="text-xl font-black font-mono">0.00 u</span>
+                        </div>
+                        <p id="daily-status-msg" class="text-[10px] font-mono mt-2 text-center"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="main-grid-card" class="glass-card scroll-3d p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-cyan-400 font-bold mb-4 tracking-widest uppercase flex items-center gap-2 text-xs">
+                        <span>🔋</span> MAIN GRID OPERATIONS
+                    </h3>
+                    <div class="flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50 mb-4">
+                        <span class="text-zinc-400 font-mono text-xs">GRID STATE:</span>
+                        <span id="grid-online-state" class="text-emerald-400 font-black font-mono text-xs">ONLINE</span>
+                    </div>
+                    <div class="space-y-4 font-mono text-xs text-zinc-400">
+                        <div class="flex justify-between border-b border-zinc-800 pb-2">
+                            <span>Grid Solar Gen:</span>
+                            <span id="grid-solar" class="text-cyan-400">0.00 units</span>
+                        </div>
+                        <div class="flex justify-between border-b border-zinc-800 pb-2">
+                            <span>Surplus collected (+):</span>
+                            <span id="grid-coll" class="text-emerald-400">0.00 units</span>
+                        </div>
+                        <div class="flex justify-between border-b border-zinc-800 pb-2">
+                            <span>Sent to Houses (-):</span>
+                            <span id="grid-dist" class="text-rose-400">0.00 units</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-zinc-800 pb-2">
+                    <div class="flex justify-between text-[10px] text-zinc-400 font-mono mb-1">
+                        <span>CENTRAL BESS</span>
+                        <span id="grid-batt-label" class="text-emerald-400 font-bold">20%</span>
+                    </div>
+                    <div class="w-full bg-zinc-900 rounded-full h-2 border border-zinc-800">
+                        <div id="grid-batt-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" style="width: 20%"></div>
+                    </div>
+                    <div id="grid-batt-text" class="text-[9px] text-zinc-600 text-right mt-1 font-mono">500.0 / 2500.0 u</div>
+                </div>
+
+                <div class="mt-4 flex justify-between items-center bg-[#0a0a0a] p-3 rounded border border-zinc-800/50">
+                    <span class="text-zinc-300 font-bold tracking-widest text-xs">NET REMAINING:</span>
+                    <span id="grid-rem" class="text-zinc-600 font-mono">--</span>
+                </div>
+            </div>
+
+            <div class="glass-card scroll-3d p-6">
+                <h3 class="text-cyan-400 font-bold mb-6 tracking-widest uppercase flex items-center gap-2 text-xs">
+                    <span>🏡</span> HOUSE STATISTICS
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-6 font-mono text-xs">
+                    <div class="bg-[#0a0a0a] p-3 rounded border border-emerald-900/30">
+                        <div class="text-[10px] text-zinc-500 mb-1">EXPECTED SURPLUS</div>
+                        <div id="exp-surp" class="text-emerald-400 font-bold">--</div>
+                    </div>
+                    <div class="bg-[#0a0a0a] p-3 rounded border border-emerald-900/30">
+                        <div class="text-[10px] text-zinc-500 mb-1">ACTUAL SURPLUS</div>
+                        <div id="act-surp" class="text-emerald-400 font-bold">--</div>
+                    </div>
+                    <div class="bg-[#0a0a0a] p-3 rounded border border-rose-900/30">
+                        <div class="text-[10px] text-zinc-500 mb-1">EXPECTED DEFICIT</div>
+                        <div id="exp-def" class="text-rose-400 font-bold">--</div>
+                    </div>
+                    <div class="bg-[#0a0a0a] p-3 rounded border border-rose-900/30">
+                        <div class="text-[10px] text-zinc-500 mb-1">ACTUAL DEFICIT</div>
+                        <div id="act-def" class="text-rose-400 font-bold">--</div>
+                    </div>
+                </div>
+
+                <div id="avg-house-metrics" class="mt-6 border-t border-zinc-800/80 pt-4 terminal-fade-in">
+                    <h4 class="text-[10px] font-bold text-zinc-500 tracking-widest mb-3 uppercase">>> Average House Metrics</h4>
+                    <div class="grid grid-cols-2 gap-4 font-mono text-xs">
+                        <div class="bg-[#0a0a0a] p-3 rounded border border-cyan-900/30">
+                            <div class="text-[10px] text-zinc-500 mb-1">AVG PRODUCED</div>
+                            <div id="avg-house-gen" class="text-cyan-400 font-bold">--</div>
+                        </div>
+                        <div class="bg-[#0a0a0a] p-3 rounded border border-rose-900/30">
+                            <div class="text-[10px] text-zinc-500 mb-1">AVG CONSUMED</div>
+                            <div id="avg-house-con" class="text-rose-400 font-bold">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="weather-panel" class="mt-6 border-t border-zinc-800/80 pt-4 terminal-fade-in">
+                    <h4 class="text-[10px] font-bold text-zinc-500 tracking-widest mb-3 uppercase">>> Live Weather Update</h4>
+                    <div class="bg-[#0a0a0a] p-3 rounded border border-cyan-900/30">
+                        <div class="flex justify-between items-center gap-3">
+                            <span class="text-xs text-zinc-400 font-mono">CONDITION:</span>
+                            <span id="weather-display" class="text-xs font-black font-mono text-cyan-400 text-right">CLEAR SKY</span>
+                        </div>
+                        <div class="flex justify-between items-center gap-3 mt-2">
+                            <span class="text-xs text-zinc-400 font-mono">SOLAR EFFICIENCY:</span>
+                            <span id="weather-impact" class="text-xs font-black font-mono text-cyan-400">100%</span>
+                        </div>
+                    </div>
+                    <p id="weather-effect" class="text-[10px] font-mono mt-2 text-zinc-500">No weather degradation detected.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-2" class="page-sec w-full max-w-7xl mx-auto flex flex-col gap-6">
+        
+        <h2 class="text-3xl font-black text-white tracking-widest text-center border-b border-zinc-800 pb-4 mb-4">
+            <span class="text-cyan-400">02 //</span> TELEMETRY_NODES
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="col-span-2 glass-card scroll-3d p-6 flex flex-col min-h-[400px]">
+                <div class="flex justify-between items-start gap-4 mb-4">
+                    <h3 class="text-[10px] font-bold text-zinc-500 tracking-widest uppercase">Microgrid Node Analysis</h3>
+                    <div id="forecast-warning" class="hidden text-[10px] font-black font-mono text-rose-400 border border-rose-900/60 bg-rose-950/20 rounded px-3 py-1 tracking-widest">T+5 CRITICAL DEFICIT</div>
+                </div>
+                <div class="relative w-full flex-grow" style="height: 350px;">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card scroll-3d p-6 flex flex-col">
+                <h3 id="terminal-header" class="text-[10px] font-bold text-zinc-500 tracking-widest mb-4 uppercase border-b border-zinc-800 pb-2">Live Event Stream</h3>
+                <div id="terminal-container" class="ai-terminal flex-grow w-full">
+                    <div id="terminal-output">
+                        <div class="text-zinc-500 font-mono text-xs mt-2">System initialized. Awaiting AI Core connection...</div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="glass-card scroll-3d p-6 mt-2">
+            <h3 class="text-cyan-400 font-bold mb-4 tracking-widest uppercase text-xs">SWARM NODES (BESS STATUS)</h3>
+            <div id="house-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="text-zinc-600 font-mono text-xs text-center col-span-full py-8 animate-pulse">Waiting for telemetry stream...</div>
+            </div>
+        </div>
+
+        <div class="glass-card scroll-3d p-6 mt-2">
+            <h3 class="text-cyan-400 font-bold mb-4 tracking-widest uppercase text-xs">LIVE DISPATCH FEED</h3>
+            <div id="dispatch-feed" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="text-zinc-600 font-mono text-xs text-center md:col-span-3 py-6 animate-pulse">No active physical anomalies.</div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="page-3" class="page-sec w-full max-w-7xl mx-auto flex flex-col gap-6">
+        
+        <h2 class="text-3xl font-black text-white tracking-widest text-center border-b border-zinc-800 pb-4 mb-4">
+            <span class="text-cyan-400">03 //</span> CORE SYSTEM ARCHITECTURE & AI LOGIC
+        </h2>
+
+        <div class="glass-card scroll-3d p-8 relative flex flex-col items-center w-full min-h-[850px] font-mono bg-[#050505]">
+            
+            <div class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase mb-2">Layer 00 // Low-Latency Optimization Core</div>
+            <div class="flex justify-center gap-8 w-full mb-6 z-10">
+                <div class="bg-zinc-950/90 border border-zinc-800 p-4 rounded w-72 shadow-[0_0_15px_rgba(6,182,212,0.05)]">
+                    <div class="text-[10px] text-cyan-500 font-bold mb-1 tracking-widest">⚡ MARL CALCULATION ENGINE</div>
+                    <div class="text-white text-xs font-bold">High-Performance Computation</div>
+                    <p class="text-[10px] text-zinc-500 mt-2 border-t border-zinc-900 pt-2">Handles core AI logic and grid calculations with minimal delay</p>
+                </div>
+                <div class="bg-zinc-950/90 border border-green-900/40 p-4 rounded w-72 shadow-[0_0_15px_rgba(34,197,94,0.05)]">
+                    <div class="text-[10px] text-green-500 font-bold mb-1 tracking-widest">🔌 INTER-PROCESS BRIDGE</div>
+                    <div class="text-white text-xs font-bold">Cross-Language Communication</div>
+                    <p class="text-[10px] text-zinc-500 mt-2 border-t border-zinc-900 pt-2">Connects different system components for seamless data flow</p>
+                </div>
+            </div>
+
+            <div class="data-line-vertical h-8 w-0.5 bg-cyan-900/40 mb-2 transition-colors duration-500"></div>
+            
+            <div class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase mb-2">Layer 01 // External Telemetry & Forecasting</div>
+            <div class="flex justify-center gap-4 w-full mb-6 z-10">
+                <div class="bg-zinc-950/90 border border-zinc-800 p-4 rounded w-64 shadow-[0_0_15px_rgba(6,182,212,0.05)]">
+                    <div class="text-[10px] text-cyan-500 font-bold mb-1 tracking-widest">🌤️ ENVIRONMENTAL SYSTEM</div>
+                    <div class="text-white text-xs font-bold">Dynamic Hazard Modeling</div>
+                    <p class="text-[10px] text-zinc-500 mt-2 border-t border-zinc-900 pt-2">Incorporates real-world conditions to simulate environmental impacts</p>
+                </div>
+                <div class="bg-zinc-950/90 border border-amber-900/40 p-4 rounded w-64 shadow-[0_0_15px_rgba(245,158,11,0.05)]">
+                    <div class="text-[10px] text-amber-500 font-bold mb-1 tracking-widest">🔮 PREDICTIVE FORECASTING</div>
+                    <div class="text-white text-xs font-bold">Stability Prediction System</div>
+                    <p class="text-[10px] text-zinc-500 mt-2 border-t border-zinc-900 pt-2">Uses historical data to anticipate future grid conditions</p>
+                </div>
+                <div class="bg-zinc-950/90 border border-yellow-900/40 p-4 rounded w-64 shadow-[0_0_15px_rgba(234,179,8,0.05)]">
+                    <div class="text-[10px] text-yellow-500 font-bold mb-1 tracking-widest">🧪 ADVERSARIAL TESTING</div>
+                    <div class="text-white text-xs font-bold">Fault Injection System</div>
+                    <p class="text-[10px] text-zinc-500 mt-2 border-t border-zinc-900 pt-2">Simulates failures and attacks to test grid resilience</p>
+                </div>
+            </div>
+
+            <div class="data-line-vertical h-8 w-0.5 bg-cyan-900/40 mb-2 transition-colors duration-500"></div>
+
+            <div class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase mb-2">Layer 02 // Central Macrogrid Coordination</div>
+            <div class="flow-node core relative bg-[#0a0a0a] border-2 border-cyan-500/40 p-5 rounded-lg text-center w-[580px] shadow-[0_0_25px_rgba(6,182,212,0.1)] z-10">
+                <span class="absolute -top-2 -right-2 w-4 h-4 rounded-full status-blip-node bg-cyan-400 shadow-[0_0_10px_#22d3ee] transition-colors duration-500"></span>
+                <div class="text-cyan-400 font-black tracking-widest text-xs mb-1">CENTRAL MACROGRID INFRASTRUCTURE</div>
+                
+                <div class="grid grid-cols-2 gap-4 mt-4 text-xs text-left">
+                    <div class="bg-zinc-900/60 p-3 rounded border border-zinc-800">
+                        <span class="text-cyan-400 font-bold block mb-1">Grid Solar Generation</span>
+                        <p class="text-[10px] text-zinc-500">Primary grid-level power production facility</p>
+                    </div>
+                    <div class="bg-zinc-900/60 p-3 rounded border border-zinc-800">
+                        <span class="text-emerald-400 font-bold block mb-1">Centralized Storage</span>
+                        <p class="text-[10px] text-zinc-500">Large-scale energy storage for grid stability</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-line-vertical h-8 w-0.5 bg-cyan-900/40 mt-2 mb-2 transition-colors duration-500"></div>
+
+            <div class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase mb-2">Layer 03 // Integrity & Consensus</div>
+            <div class="flex justify-center gap-4 w-full mb-2 z-10">
+                <div class="bg-purple-950/10 border border-purple-500/30 p-4 rounded text-left w-[320px] z-10 shadow-[0_0_15px_rgba(168,85,247,0.05)]">
+                    <div class="text-purple-400 font-bold text-xs tracking-widest flex items-center gap-2">
+                        <span>🛡️</span> FAULT DETECTION SYSTEM
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-1">Monitors grid data for anomalies, inconsistencies, and malicious behavior</p>
+                </div>
+                <div class="bg-green-950/10 border border-green-500/30 p-4 rounded text-left w-[320px] z-10 shadow-[0_0_15px_rgba(34,197,94,0.05)]">
+                    <div class="text-green-400 font-bold text-xs tracking-widest flex items-center gap-2">
+                        <span>🤝</span> DECENTRALIZED CONSENSUS
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-1">Coordinates decisions across multiple grid nodes for reliable operation</p>
+                </div>
+            </div>
+
+            <div class="w-[660px] h-8 border-t-2 border-l-2 border-r-2 border-cyan-900/40 rounded-t-lg data-line-split transition-colors duration-500 mt-4"></div>
+
+            <div class="text-[10px] text-zinc-600 font-bold tracking-widest uppercase -mt-2 mb-4">Layer 04 // Distributed Edge Agents</div>
+            
+            <div class="flex justify-between w-[780px] z-10">
+                
+                <div class="bg-[#0a0a0a] border border-zinc-800 p-4 rounded w-60 relative flex flex-col justify-between">
+                    <span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full status-blip-node bg-emerald-400 shadow-[0_0_8px_#34d399] transition-colors duration-500"></span>
+                    <div>
+                        <div class="text-xs text-zinc-200 font-bold mb-1">TRUSTED EDGE AGENT</div>
+                        <p class="text-[10px] text-zinc-500 border-t border-zinc-900 pt-2 mt-2">Reliable, verified node that contributes honestly to the grid</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#0a0a0a] border border-yellow-600 p-4 rounded w-60 relative flex flex-col justify-between shadow-[0_0_15px_rgba(234,179,8,0.1)]">
+                    <span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_8px_#eab308] animate-pulse"></span>
+                    <div>
+                        <div class="text-xs text-yellow-200 font-bold mb-1">ADVERSARIAL AGENT</div>
+                        <p class="text-[10px] text-zinc-500 border-t border-yellow-900/50 pt-2 mt-2">Compromised or malicious node that provides false information</p>
+                    </div>
+                </div>
+
+                <div class="bg-red-950/10 border border-red-500 p-4 rounded w-60 relative flex flex-col justify-between shadow-[0_0_15px_rgba(248,113,113,0.1)]">
+                    <span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_#f87171] animate-pulse"></span>
+                    <div>
+                        <div class="text-xs text-red-200 font-bold mb-1">QUARANTINED AGENT</div>
+                        <p class="text-[10px] text-zinc-500 border-t border-red-900/50 pt-2 mt-2">Identified and isolated node that is excluded from decision-making</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="text-[9px] text-zinc-600 font-mono mt-8 border-t border-zinc-900 pt-4 w-full text-center">
+                * SABOTAGE MAIN mode decouples agents from central core, switching to decentralized operation.
+            </div>
+
+        </div>
+    </section>
+    
+    <script src="/static/js/script.js?v=14.0"></script>
+</body>
+</html>

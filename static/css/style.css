@@ -1,0 +1,282 @@
+/* =========================================
+   1. GLOBAL RESET & BASE
+========================================= */
+html { 
+    scroll-behavior: smooth; 
+    overflow-y: scroll; 
+}
+body {
+    background-color: #030305;
+    background-image: 
+        linear-gradient(rgba(6, 182, 212, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 182, 212, 0.015) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center;
+    color: #fafafa;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    margin: 0;
+    min-height: 100vh;
+    perspective: 1400px;
+    transition: all 0.5s ease;
+}
+
+body.weather-hazard-active {
+    background-image:
+        linear-gradient(rgba(244, 63, 94, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.018) 1px, transparent 1px);
+}
+
+body.emergency-mode {
+    background-image:
+        linear-gradient(rgba(244, 63, 94, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 63, 94, 0.022) 1px, transparent 1px);
+}
+
+.main-grid-offline {
+    box-shadow: 0 0 35px rgba(244, 63, 94, 0.18), inset 0 0 18px rgba(244, 63, 94, 0.08);
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.status-blip-node {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.data-line-vertical {
+    transition: all 0.5s ease;
+}
+
+/* =========================================
+   2. LAYOUT & GLASSMORPHISM
+========================================= */
+.page-sec {
+    min-height: 100vh;
+    padding-top: 100px;
+    padding-bottom: 50px;
+    display: flex;
+    flex-direction: column;
+}
+
+.glass-card { 
+    background: rgba(9, 9, 12, 0.75); 
+    border: 1px solid rgba(6, 182, 212, 0.12); 
+    border-top: 1px solid rgba(6, 182, 212, 0.3);
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px); 
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    border-radius: 12px;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =========================================
+   3. BUTTONS & GLITCH EFFECTS
+========================================= */
+.text-gradient {
+    background: linear-gradient(90deg, #00ffcc, #06b6d4, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+}
+
+.glow-btn {
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+.glow-btn:hover { 
+    box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+    transform: translateY(-2px);
+    background: rgba(6, 182, 212, 0.1);
+}
+
+.glitch-btn {
+    transition: all 0.3s ease;
+}
+.glitch-btn:hover {
+    animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+    background: rgba(225, 29, 72, 0.15);
+    border-color: #e11d48;
+    box-shadow: 0 0 20px rgba(225, 29, 72, 0.5);
+}
+
+@keyframes glitch-skew {
+    0% { transform: skew(0deg); }
+    20% { transform: skew(-10deg); }
+    40% { transform: skew(10deg); }
+    60% { transform: skew(-5deg); }
+    80% { transform: skew(5deg); }
+    100% { transform: skew(0deg); }
+}
+
+/* =========================================
+   4. AI TERMINAL & LIVE DATA NODES
+========================================= */
+.status-blip { 
+    animation: pulse-blip 2s infinite ease-in-out; 
+}
+@keyframes pulse-blip {
+    0%, 100% { transform: scale(0.95); opacity: 0.4; box-shadow: 0 0 0 rgba(0,255,204,0); }
+    50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 8px rgba(0,255,204,0.8); }
+}
+
+.ai-terminal {
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    ), #0a0a0a;
+    border: 1px solid #00ffcc;
+    border-radius: 8px;
+    padding: 15px;
+    font-family: 'Courier New', Courier, monospace;
+    color: #00ffcc;
+    height: 350px;
+    overflow-y: auto;
+    box-shadow: inset 0 0 20px rgba(0, 255, 204, 0.1), 0 0 15px rgba(0, 255, 204, 0.2);
+    position: relative;
+}
+
+/* Updated for specific JavaScript triggers */
+.terminal-fade-out { opacity: 0 !important; transition: opacity 0.3s ease-out; }
+.terminal-fade-in { opacity: 1 !important; transition: opacity 0.3s ease-in; }
+.log-entry-hidden { opacity: 0; transform: translateX(-10px); transition: all 0.25s ease-out; }
+.log-entry-visible { opacity: 1; transform: translateX(0); }
+
+/* =========================================
+   5. CYBERPUNK HAZARD WARNING 
+========================================= */
+.cyber-warning {
+    animation: pulse-glow 1.5s infinite alternate;
+    box-shadow: 0 0 30px rgba(225, 29, 72, 0.8), inset 0 0 20px rgba(225, 29, 72, 0.5);
+    border: 2px solid #f43f5e;
+    background: rgba(159, 18, 57, 0.95);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+@keyframes pulse-glow {
+    from { 
+        text-shadow: 0 0 10px #fff, 0 0 20px #e11d48; 
+        box-shadow: 0 0 20px rgba(225, 29, 72, 0.5); 
+    }
+    to { 
+        text-shadow: 0 0 20px #fff, 0 0 40px #f43f5e; 
+        box-shadow: 0 0 50px rgba(244, 63, 94, 1), inset 0 0 30px rgba(244, 63, 94, 0.8); 
+    }
+}
+
+/* =========================================
+   6. AESTHETIC FLOWCHART (THE DATA HIGHWAY)
+========================================= */
+.flow-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 2rem;
+}
+
+.flow-tier {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    width: 100%;
+    z-index: 2;
+}
+
+.flow-node {
+    width: 300px;
+    padding: 1.5rem;
+    text-align: center;
+    border-top: 2px solid #06b6d4;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden; 
+}
+
+.flow-node:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.2);
+}
+
+.flow-node.core { border-top-color: #3b82f6; }
+.flow-node.swarm { border-top-color: #f43f5e; }
+
+.data-line-vertical {
+    width: 2px;
+    height: 60px;
+    background: rgba(6, 182, 212, 0.1);
+    position: relative;
+    overflow: hidden;
+    margin: 0.5rem 0;
+}
+
+.data-line-vertical::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(to bottom, transparent, #00ffcc);
+    animation: flow-down 1.5s infinite linear;
+}
+
+.data-line-split {
+    width: 400px;
+    height: 30px;
+    border-top: 2px solid rgba(6, 182, 212, 0.1);
+    border-left: 2px solid rgba(6, 182, 212, 0.1);
+    border-right: 2px solid rgba(6, 182, 212, 0.1);
+    border-radius: 8px 8px 0 0;
+    position: relative;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+@keyframes flow-down {
+    100% { top: 100%; }
+}
+
+/* =========================================
+   7. DYNAMIC FLOW STATES (INTERACTIVITY)
+========================================= */
+.data-line-vertical.swarm-active::after {
+    background: linear-gradient(to bottom, transparent, #f43f5e);
+    animation-duration: 0.5s; 
+}
+
+.data-line-split.swarm-active {
+    border-color: rgba(244, 63, 94, 0.4) !important;
+    border-style: dashed !important;
+    box-shadow: inset 0 5px 15px rgba(244, 63, 94, 0.1);
+}
+
+/* =========================================
+   8. SCROLLBAR TUNING
+========================================= */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #030305; }
+::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.6); }
+
+/* =========================================
+   9. 3D HARDWARE ACCELERATED SCROLLING
+========================================= */
+.scroll-3d {
+    opacity: 0;
+    transform: perspective(1200px) translateY(40px) scale(0.92) rotateX(15deg);
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                opacity 0.6s ease-out;
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+}
+
+.scroll-3d.active {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) translateZ(22px) scale(1) rotateX(0deg);
+}

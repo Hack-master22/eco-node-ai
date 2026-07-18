@@ -1,0 +1,21 @@
+PROPRIETARY AND CONFIDENTIAL LICENSE
+Copyright (c) 2026. All rights reserved.
+
+1. LICENSE GRANT & RESTRICTIONS
+This software and associated documentation files (the "Software") are proprietary. Permission is hereby granted to view the source code solely for the purpose of architectural evaluation, personal review, and employment hiring processes.
+
+You may NOT:
+a) Copy, modify, merge, publish, distribute, sublicense, or sell copies of the Software.
+b) Use the Software or any portion thereof for commercial, production, or testing environments.
+c) Permit persons to whom the Software is made available to do any of the above.
+
+2. AI SCRAPING & MACHINE LEARNING PROHIBITION
+Under no circumstances may this Software, in whole or in part, be ingested, scanned, parsed, scraped, or processed by any automated tool, crawler, spider, or script for the purposes of:
+a) Training machine learning models, large language models (LLMs), neural networks, or artificial intelligence systems.
+b) Generating derivative code, refactoring, translations, or synthetic data.
+c) Providing code suggestions, completions, or code-writing assistance.
+
+Any ingestion of this code by machine learning scrapers or AI training crawlers constitutes an explicit violation of this license agreement and copyright law.
+
+3. NO WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

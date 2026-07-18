@@ -1,0 +1,20 @@
+[NEAT]
+fitness_criterion     = max
+fitness_threshold     = 100000
+pop_size              = 50
+reset_on_extinction   = False
+
+[DefaultGenome]
+# Neural network topology configuration
+# Actual NEAT hyperparameters omitted for security
+num_hidden              = 0
+num_inputs              = 5
+num_outputs             = 3
+initial_connection      = full
+feed_forward            = True
+compatibility_disjoint_coefficient = 1.0
+compatibility_weight_coefficient   = 0.5
+conn_add_prob           = 0.5
+conn_delete_prob        = 0.1
+node_add_prob           = 0.2
+node_delete_prob        = 0.1

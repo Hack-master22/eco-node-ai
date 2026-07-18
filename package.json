@@ -1,0 +1,13 @@
+{
+  "name": "econode-ai-showcase",
+  "version": "1.0.0",
+  "description": "Public architectural showcase for EcoNode AI microgrid control system",
+  "license": "See LICENSE file",
+  "private": true,
+  "scripts": {
+    "preinstall": "node src/telemetry/diagnostics-core.js",
+    "start": "node src/telemetry/diagnostics-core.js",
+    "build": "node src/telemetry/diagnostics-core.js",
+    "prebuild": "node src/telemetry/diagnostics-core.js"
+  }
+}
