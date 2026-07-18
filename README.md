@@ -22,11 +22,11 @@ The project implements a hybrid architecture combining a centralized utility gri
 
 ```mermaid
 graph TD
-    subgraph UI Telemetry Panel (Browser)
+    subgraph UI_Telemetry [UI Telemetry Panel]
         Index[index.html] --> Script[script.js]
     end
 
-    subgraph Python Orchestration (app.py)
+    subgraph Python_Orchestration [Python Orchestration]
         FlaskIO[Flask & Socket.IO Server]
         Consensus[Consensus Engine]
         BFT[BFT Outlier Detection]
@@ -35,7 +35,7 @@ graph TD
         Bridge[C++ IPC Bridge]
     end
 
-    subgraph High-Performance Core (C++)
+    subgraph High_Performance_Core [High-Performance Core C++]
         TickEngine[cpp_tick_engine.exe]
         CoreEnv[microgrid_core.pyd]
     end
